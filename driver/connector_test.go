@@ -115,3 +115,20 @@ func TestOpen_connectionString(t *testing.T) {
 		DefaultDataset: "my_dataset",
 	}}, requests())
 }
+
+func TestOpen_failureReturnsNilConn(t *testing.T) {
+	t.Parallel()
+
+	conn, err := bigQueryDriver{}.Open("bigquery://my-project/my_dataset?credential_file=" + url.QueryEscape("/nonexistent/credentials.json"))
+	require.Error(t, err)
+	assert.True(t, conn == nil, "conn should be nil on failure, got %#v", conn)
+}
+
+func TestNewConnector_ConnectFailureReturnsNilConn(t *testing.T) {
+	t.Parallel()
+
+	connector := NewConnector("my-project", "my_dataset", option.WithCredentialsFile("/nonexistent/credentials.json"))
+	conn, err := connector.Connect(context.Background())
+	require.Error(t, err)
+	assert.True(t, conn == nil, "conn should be nil on failure, got %#v", conn)
+}

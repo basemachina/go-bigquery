@@ -55,7 +55,7 @@ func (b bigQueryDriver) Open(uri string) (driver.Conn, error) {
 	return newConnection(ctx, *config, opts...)
 }
 
-func newConnection(ctx context.Context, config bigQueryConfig, opts ...option.ClientOption) (*bigQueryConnection, error) {
+func newConnection(ctx context.Context, config bigQueryConfig, opts ...option.ClientOption) (driver.Conn, error) {
 	client, err := bigquery.NewClient(ctx, config.projectID, opts...)
 	if err != nil {
 		return nil, err
