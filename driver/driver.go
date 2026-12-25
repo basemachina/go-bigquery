@@ -52,6 +52,10 @@ func (b bigQueryDriver) Open(uri string) (driver.Conn, error) {
 		opts = append(opts, option.WithCredentialsJSON([]byte(config.credentialJSON)))
 	}
 
+	return newConnection(ctx, *config, opts...)
+}
+
+func newConnection(ctx context.Context, config bigQueryConfig, opts ...option.ClientOption) (*bigQueryConnection, error) {
 	client, err := bigquery.NewClient(ctx, config.projectID, opts...)
 	if err != nil {
 		return nil, err
@@ -60,7 +64,7 @@ func (b bigQueryDriver) Open(uri string) (driver.Conn, error) {
 	return &bigQueryConnection{
 		ctx:    ctx,
 		client: client,
-		config: *config,
+		config: config,
 	}, nil
 }
 
